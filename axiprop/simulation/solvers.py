@@ -434,6 +434,8 @@ class SolverCrankNicolson(SolverImplicitBase):
 
         bcknd = self.prop.bcknd
 
+        eps_floor = 1e-16
+
         En_ts_prev = En_ts.copy()
         err = 1.0
         iterations = 1
@@ -444,13 +446,24 @@ class SolverCrankNicolson(SolverImplicitBase):
 
         En_ts_prev = En_ts + dz * K1
 
-        while err>self.err_max and iterations<self.iterations_max:
+        for iterations in range(self.iterations_max):
+
+            #while err>self.err_max and iterations<self.iterations_max:
 
             K2 = 0.0
             for physproc in physprocs:
                 K2 += physproc.get_RHS( En_ts_prev, dz )
 
             En_ts_next = En_ts + 0.5 * dz * ( K1 + K2 )
+
+            # Fixed-point iteration error
+            delta = En_ts_next - En_ts_prev
+
+            err_delta = (
+                np.linalg.norm(delta.ravel()) /
+                (np.linalg.norm(En_ts_next.ravel()) + eps_floor)
+            )
+
 
             val_intgral = 0.5 * bcknd.sum(
                 bcknd.abs(En_ts_next) + bcknd.abs(En_ts_prev)
