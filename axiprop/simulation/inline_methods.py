@@ -46,15 +46,15 @@ def get_plasma_ADK( E_laser, A_laser, dt, n_gas, pack_ADK, Uion,
         n_e_slice = np.full(Nt,  Z_init * n_gas_loc)
         J_ion_t = np.zeros_like(E_ir_t)
 
-        if Z_init>0:
-            J_ir_t += -e * Z_init * n_gas_loc * v_loc
+        #if Z_init>0:
+        #    J_ir_t += -e * Z_init * n_gas_loc * v_loc
 
         for it in range(Nt):
 
             if ion_fracts_loc[z_stop] >= 1.0 - 1.0e-16:
                 break
 
-            probs = get_ADK_probability( np.abs( E_ir_t[it] ), dt, *pack_ADK )
+            probs = get_ADK_probability( np.abs(E_ir_t[it]), dt, *pack_ADK )
 
             for ion_state in range(z_stop):
 
