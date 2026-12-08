@@ -52,7 +52,7 @@ class Diagnostics:
                 self.diags['Xi'+i_physproc_str].append(physproc.Xi)
 
             if hasattr(physproc, 'W_ion'):
-                self.diags['W_ion'+i_physproc_str].append(physproc.Xi)
+                self.diags['W_ion'+i_physproc_str].append(physproc.W_ion)
 
         if 'E_ft' in self.diags.keys():
             self.diags['E_ft'].append(E_obj.Field_ft)
