@@ -29,6 +29,7 @@ def get_plasma_ADK( E_laser, A_laser, dt, n_gas, pack_ADK, Uion,
     J_plasma = np.zeros_like(E_laser)
     n_e = np.zeros(Nr)
     IonizationEnergy = np.zeros(Nr)
+    Xi = np.zeros( (Nr, num_ions) )
 
     for ir in prange(Nr):
 
@@ -45,9 +46,6 @@ def get_plasma_ADK( E_laser, A_laser, dt, n_gas, pack_ADK, Uion,
         ion_fracts_loc[Z_init] = 1.0
         n_e_slice = np.full(Nt,  Z_init * n_gas_loc)
         J_ion_t = np.zeros_like(E_ir_t)
-
-        #if Z_init>0:
-        #    J_ir_t += -e * Z_init * n_gas_loc * v_loc
 
         for it in range(Nt):
 
@@ -70,22 +68,26 @@ def get_plasma_ADK( E_laser, A_laser, dt, n_gas, pack_ADK, Uion,
 
                 ion_fracts_loc[ion_state+1] += new_events
                 ion_fracts_loc[ion_state] -= new_events
+                E2 = np.abs(E_ir_t[it])**2
 
-                if ionization_current and np.abs(E_ir_t[it]) > 0.0:
-                    J_ion_t[it] += (n_gas_loc * new_events * Uion[ion_state]
-                                    / E_ir_t[it] / dt)
+                if ionization_current and E2 > 0.0:
+                    J_ion_t[it] += (
+                        2.0 * n_gas_loc * new_events * Uion[ion_state]
+                        / dt * E_ir_t[it] / E2
+                    )
 
                 n_e_slice[it:] += new_events * n_gas_loc
 
         J_ir_t = -e * n_e_slice * v_loc + J_ion_t
         n_e[ir] = n_e_slice[-1]
         J_plasma[:, ir] = J_ir_t
+        Xi[ir, :] = ion_fracts_loc
 
         IonizationEnergy[ir] = 0.5 * dt * np.sum(
             np.real(J_ir_t * np.conj(E_ir_t))
         )
 
-    return J_plasma, n_e, IonizationEnergy
+    return J_plasma, n_e, IonizationEnergy, Xi
 
 
 @jit(nopython=True, cache=True, parallel=True)

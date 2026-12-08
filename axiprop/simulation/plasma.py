@@ -220,7 +220,7 @@ class PlasmaIonization(PlasmaRelativistic):
         A_loc_obj.t_loc += sim.dt_shift
         A_loc_t = A_loc_obj.import_field_ft(A_loc[:,:Nr_max]).Field
 
-        Jp_loc_t, self.n_e, self.T_e = get_plasma_ADK(
+        Jp_loc_t, self.n_e, self.W_ion, self.Xi = get_plasma_ADK(
             E_loc_t, A_loc_t, self.dt, n_gas,
             (self.adk_power, self.adk_prefactor, self.adk_exp_prefactor),
             self.Uion, self.Z_init, self.Zmax, self.ionization_current
