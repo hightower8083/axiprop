@@ -121,7 +121,7 @@ class SolverBase(Diagnostics):
             os.mkdir(write_dir)
 
         # initalize plasma OFI diags (if needed)
-        for diag_str in ['n_e', 'T_e', 'Xi']:
+        for diag_str in ['n_e', 'T_e', 'W_ion', 'Xi']:
             for i_physproc, physproc in enumerate(physprocs):
                 self.diags[ diag_str + str(i_physproc) ] = []
 

@@ -84,7 +84,7 @@ def get_plasma_ADK( E_laser, A_laser, dt, n_gas, pack_ADK, Uion,
         Xi[ir, :] = ion_fracts_loc
 
         IonizationEnergy[ir] = 0.5 * dt * np.sum(
-            np.real(J_ir_t * np.conj(E_ir_t))
+            np.real(J_ion_t * np.conj(E_ir_t))
         )
 
     return J_plasma, n_e, IonizationEnergy, Xi
