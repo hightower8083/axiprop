@@ -55,10 +55,11 @@ def get_plasma_ADK( E_laser, A_laser, dt, n_gas, pack_ADK, Uion,
                 break
 
             probs = get_ADK_probability( np.abs(E_ir_t[it]), dt, *pack_ADK )
+            old_fracts = ion_fracts_loc.copy()
 
             for ion_state in range(z_stop):
 
-                fraction = ion_fracts_loc[ion_state]
+                fraction = old_fracts[ion_state]
                 if fraction < 1e-16:
                     continue
 
@@ -130,14 +131,15 @@ def get_plasma_ADK_ref( E_laser, A_laser, t_axis, omega0,
             if ion_fracts_loc[z_stop] >= 1.0 - 1.0e-16:
                 break
 
-            probs = get_ADK_probability( np.abs(E_ir_t_re[it]), dt, *pack_ADK )
-
             W_ir = m_e * c**2 * (
                 np.sqrt(1.0 + P_ir_t_re[it]**2 / (m_e*c)**2) - 1.0
             )
 
+            probs = get_ADK_probability( np.abs(E_ir_t_re[it]), dt, *pack_ADK )
+            old_fracts = ion_fracts_loc.copy()
+
             for ion_state in range(z_stop):
-                fraction = ion_fracts_loc[ion_state]
+                fraction = old_fracts[ion_state]
 
                 if fraction < 1.0e-16:
                     continue
