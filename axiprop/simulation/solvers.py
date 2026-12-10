@@ -137,7 +137,7 @@ class SolverBase(Diagnostics):
         i_diag += 1
         do_diag_next = False
 
-        while (self.z_loc <= self.z_0 + Lz): # and self.is_finite(En_ts):
+        while (self.z_loc <= self.z_0 + Lz):
             # simulation step
             En_ts, err, iterations = self._step(
                 En_ts, dz,
@@ -434,10 +434,11 @@ class SolverCrankNicolson(SolverImplicitBase):
 
         bcknd = self.prop.bcknd
 
-        eps_floor = 1e-16
+        real_dtype = np.empty((), dtype=En_ts.dtype).real.dtype
+        eps_machine = np.finfo(real_dtype).eps
 
         En_ts_prev = En_ts.copy()
-        err = 1.0
+        err_delta = 0.0
         iterations = 1
 
         K1 = 0.0
@@ -446,42 +447,67 @@ class SolverCrankNicolson(SolverImplicitBase):
 
         En_ts_prev = En_ts + dz * K1
 
-        while err>self.err_max and iterations<self.iterations_max:
-        #for iterations in range(self.iterations_max):
+        K2 = 0.0
+        for physproc in physprocs:
+            K2 += physproc.get_RHS( En_ts_prev, dz )
 
-            K2 = 0.0
-            for physproc in physprocs:
-                K2 += physproc.get_RHS( En_ts_prev, dz )
+        for iterations in range(self.iterations_max):
 
             En_ts_next = En_ts + 0.5 * dz * ( K1 + K2 )
 
-            """
-            # Fixed-point iteration error
-            delta = En_ts_next - En_ts_prev
-
-            err_delta = (
-                np.linalg.norm(delta.ravel()) /
-                (np.linalg.norm(En_ts_next.ravel()) + eps_floor)
-            )
-            """
-
-            val_intgral = 0.5 * bcknd.sum(
-                bcknd.abs(En_ts_next) + bcknd.abs(En_ts_prev)
+            eps_abs = (
+                10.0 * eps_machine
+                * max(
+                    np.linalg.norm(En_ts.ravel()),
+                    np.linalg.norm(En_ts_next.ravel())
+                )
             )
 
-            err_abs = 0.5 * bcknd.sum( bcknd.abs(En_ts_next-En_ts_prev) )
+            K2 = 0.0
+            for physproc in physprocs:
+                K2 += physproc.get_RHS(En_ts_next, dz)
 
-            if val_intgral>0:
-                err = err_abs / val_intgral
+            # residual
+            residual = (
+                En_ts_next - En_ts - 0.5 * dz * ( K1 + K2 )
+            )
+
+            err_num = np.linalg.norm(residual.ravel())
+
+            scale = (
+                np.linalg.norm((En_ts_next - En_ts).ravel())
+                + 0.5 * np.abs(dz) * (
+                    np.linalg.norm(K1.ravel())
+                    + np.linalg.norm(K2.ravel())
+                )
+            )
+
+            if scale == 0.0:
+                err_residual = 0.0 if err_num == 0.0 else np.inf
             else:
-                err = 0.0
+                err_residual = (
+                    np.linalg.norm(residual.ravel()) /
+                    max(scale, eps_abs)
+                )
+
+            if err_residual < self.err_max:
+                En_ts_prev = En_ts_next.copy()
+                En_ts_next = En_ts + 0.5 * dz * ( K1 + K2 )
+
+                delta = En_ts_next - En_ts_prev
+
+                err_delta = (
+                    np.linalg.norm(delta.ravel()) /
+                    max(np.linalg.norm(En_ts_next.ravel()), eps_abs)
+                )
+
+                break
 
             En_ts_prev = En_ts_next.copy()
-            iterations += 1
 
         En_ts_next = self.prop.step_simple(En_ts_next, dz)
 
-        return En_ts_next, err, iterations
+        return En_ts_next, (err_residual, err_delta), iterations
 
 
 class SolverMidpointImplicit(SolverImplicitBase):
