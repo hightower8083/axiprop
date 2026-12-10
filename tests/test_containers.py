@@ -39,8 +39,11 @@ def gaussian_xyt(container):
     return LaserObject
 
 def check_energy(LaserObject):
-    assert np.allclose(LaserObject.Energy, LaserEnergy, rtol=1e-7, atol=0)
-    assert np.allclose(LaserObject.Energy_ft, LaserEnergy, rtol=1e-2, atol=0)
+    energy = LaserObject.Energy
+    energy_ft = LaserObject.Energy_ft
+    assert np.allclose(energy, LaserEnergy, rtol=1e-7, atol=0)
+    assert np.allclose(energy_ft, LaserEnergy, rtol=1e-7, atol=0)
+    assert np.allclose(energy, energy_ft, rtol=1e-13, atol=0)
 
 def check_tau(LaserObject):
     assert np.allclose(LaserObject.tau, tau, rtol=2e-4, atol=0)

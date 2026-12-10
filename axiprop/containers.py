@@ -218,21 +218,20 @@ class ScalarFieldEnvelope:
         """
         Calculate total energy of the field from the temporal distribution
         assuming it to correspond to the electric component, and all values
-        being defined in SI units. This method is typically much slower than
-        `Energy_ft` but may have a bit higher precision.
+        being defined in SI units.
         """
         if not hasattr(self, 'r'):
             print('provide r-axis')
             return None
 
         if len(self.Field[0].shape)==1:
-            Energy = np.pi * epsilon_0 * trapezoid(
-                trapezoid(np.abs(self.Field)**2 * self.r, self.r), c * self.t
+            Energy = np.pi * epsilon_0 * c * self.dt * trapezoid(
+                (np.abs(self.Field)**2).sum(0) * self.r, self.r
             )
         else:
             dx = np.ptp( self.x[[0,1]] )
             dy = np.ptp( self.y[[0,1]] )
-            cdt = c * np.ptp( self.t[[0,1]] )
+            cdt = c * self.dt
             Energy = 0.5 * epsilon_0 * \
                 np.sum( np.abs(self.Field)**2 ) * dx * dy * cdt
 
@@ -250,14 +249,14 @@ class ScalarFieldEnvelope:
             return None
 
         if len(self.Field_ft[0].shape)==1:
-            Energy = np.pi * epsilon_0 * c * np.ptp(self.t) * trapezoid(
+            Energy = np.pi * epsilon_0 * c * self.Nt * self.dt * trapezoid(
                 ( np.abs(self.Field_ft)**2 ).sum(0) * self.r, self.r
             )
         else:
             dx = np.ptp( self.x[[0,1]] )
             dy = np.ptp( self.y[[0,1]] )
 
-            Energy = 0.5 * epsilon_0 * c * np.ptp(self.t) * \
+            Energy = 0.5 * epsilon_0 * c * self.Nt * self.dt * \
                 ( np.abs(self.Field_ft)**2 ).sum() * dx * dy
 
         return Energy
@@ -703,21 +702,20 @@ class ScalarField(ScalarFieldEnvelope):
         """
         Calculate total energy of the field from the temporal distribution
         assuming it to correspond to the electric component, and all values
-        being defined in SI units. This method is typically much slower than
-        `Energy_ft` but may have a bit higher precision.
+        being defined in SI units.
         """
         if not hasattr(self, 'r'):
             print('provide r-axis')
             return None
 
         if len(self.Field[0].shape)==1:
-            Energy = 2 * np.pi * epsilon_0 * trapezoid(
-                trapezoid(np.abs(self.Field)**2 * self.r, self.r), c * self.t
+            Energy = 2 * np.pi * epsilon_0 * c * self.dt * trapezoid(
+                (np.abs(self.Field)**2).sum(0) * self.r, self.r
             )
         else:
             dx = np.ptp( self.x[[0,1]] )
             dy = np.ptp( self.y[[0,1]] )
-            cdt = c * np.ptp( self.t[[0,1]] )
+            cdt = c * self.dt
             Energy = epsilon_0 * \
                 np.sum( np.abs(self.Field)**2 ) * dx * dy * cdt
 
@@ -736,14 +734,14 @@ class ScalarField(ScalarFieldEnvelope):
             return None
 
         if len(self.Field_ft[0].shape)==1:
-            Energy = 4 * np.pi * epsilon_0 * c * np.ptp(self.t) * trapezoid(
+            Energy = 4 * np.pi * epsilon_0 * c * self.Nt * self.dt * trapezoid(
                 ( np.abs(self.Field_ft)**2 ).sum(0) * self.r, self.r
             )
         else:
             dx = np.ptp( self.x[[0,1]] )
             dy = np.ptp( self.y[[0,1]] )
 
-            Energy = 2 * epsilon_0 * c * np.ptp(self.t) * \
+            Energy = 2 * epsilon_0 * c * self.Nt * self.dt * \
                 ( np.abs(self.Field_ft)**2 ).sum() * dx * dy
 
 
