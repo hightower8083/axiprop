@@ -507,7 +507,9 @@ class SolverCrankNicolson(SolverImplicitBase):
 
         En_ts_next = self.prop.step_simple(En_ts_next, dz)
 
-        return En_ts_next, (err_residual, err_delta), iterations
+        error_pack = bcknd.to_host(err_residual), bcknd.to_host(err_delta)
+
+        return En_ts_next, error_pack, iterations
 
 
 class SolverMidpointImplicit(SolverImplicitBase):
