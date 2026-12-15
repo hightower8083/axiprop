@@ -106,6 +106,7 @@ def get_plasma_ADK_ref( E_laser, A_laser, t_axis, omega0,
     n_e = np.zeros(Nr)
     T_e = np.zeros(Nr)
     Xi = np.zeros( (Nr, num_ions) )
+    IonizationEnergy = np.zeros(Nr)
 
     for ir in prange(Nr):
 
@@ -132,6 +133,12 @@ def get_plasma_ADK_ref( E_laser, A_laser, t_axis, omega0,
 
             if ion_fracts_loc[z_stop] >= 1.0 - 1.0e-16:
                 break
+
+            # staggering the process
+            #if it<Nt-1:
+            #    P_ir_t_re_stag = 0.5 * (P_ir_t_re[it] + P_ir_t_re[it+1])
+            #else:
+            #    P_ir_t_re_stag = P_ir_t_re[it]
 
             W_ir = m_e * c**2 * (
                 np.sqrt(1.0 + P_ir_t_re[it]**2 / (m_e*c)**2) - 1.0
@@ -174,5 +181,6 @@ def get_plasma_ADK_ref( E_laser, A_laser, t_axis, omega0,
 
         Xi[ir, :] = ion_fracts_loc
 
-    return J_loc_t_re, n_e, T_e, Xi
+        IonizationEnergy[ir] = dt * np.sum(J_ion_t_re * E_ir_t_re)
 
+    return J_loc_t_re, n_e, T_e, IonizationEnergy, Xi

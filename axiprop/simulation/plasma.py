@@ -303,7 +303,7 @@ class PlasmaIonizationRefine(PlasmaIonization):
         else:
             t_axis = sim.t_axis.copy()
 
-        Jp_loc_t_re, self.n_e, self.T_e, self.Xi = get_plasma_ADK_ref(
+        Jp_loc_t_re, self.n_e, self.T_e, self.W_ion, self.Xi = get_plasma_ADK_ref(
             E_loc_t, A_loc_t, t_axis, sim.omega0, n_gas,
             (self.adk_power, self.adk_prefactor, self.adk_exp_prefactor),
             self.Uion, self.Z_init, self.Zmax, self.ionization_current
