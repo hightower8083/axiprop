@@ -96,24 +96,13 @@ class Diagnostics:
 
         return dz, do_diag_next
 
-    def diags_to_numpy(self):
-        for diag_str in self.diags.keys():
-            try:
-                self.diags[diag_str] = np.asarray(self.diags[diag_str])
-            except:
-                continue
-
-        self.errors = np.asarray(self.errors)
-        self.z_axis_err = np.asarray(self.z_axis_err)
-
     def diags_to_file(self, file_name):
-        self.diags_to_numpy()
         with h5py.File(file_name, mode='w') as fl:
             for diag_str in self.diags.keys():
-                fl[diag_str] = self.diags[diag_str]
-            fl['errors'] = self.errors
-            fl['iterations'] = self.iterations
-            fl['z_axis_err'] = self.z_axis_err
+                fl[diag_str] = np.asarray(self.diags[diag_str])
+            fl['errors'] = np.asarray(self.errors)
+            fl['iterations'] = np.asarray(self.iterations)
+            fl['z_axis_err'] = np.asarray(self.z_axis_err)
 
 
 class DiagsAPI:

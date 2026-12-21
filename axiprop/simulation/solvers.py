@@ -178,6 +178,7 @@ class SolverBase(Diagnostics):
             # record diagnostics data
             if do_diag_next:
                 self._record_diags(En_ts, physprocs, i_diag, write_dir)
+                self.diags_to_file(f"various_{write_dir}.h5")
                 i_diag += 1
                 do_diag_next = False
                 if self.z_loc == self.z_0 + Lz:
